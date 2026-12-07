@@ -1,69 +1,138 @@
-import Image from "next/image";
+'use client';
+
+import { useState, useEffect, useMemo } from 'react';
+import Navbar from '@/components/Navbar';
+import SearchBar from '@/components/SearchBar';
+import CategoryFilters from '@/components/CategoryFilters';
+import PropertyGrid from '@/components/PropertyGrid';
+import { Property, Category } from '@/types/property';
+
+const mockProperties: Property[] = [
+  {
+    id: '1',
+    title: 'Villa en Candeleda',
+    location: 'Candeleda, España',
+    price: 429,
+    rating: 4.77,
+    reviews: 24,
+    image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&h=600&fit=crop',
+    category: 'entire-home',
+    badge: undefined,
+  },
+  {
+    id: '2',
+    title: 'Vivienda en Cáceres',
+    location: 'Cáceres, España',
+    price: 344,
+    rating: 5.0,
+    reviews: 18,
+    image: 'https://images.unsplash.com/photo-1570129477492-45c003cc1955?w=400&h=300&fit=crop',
+    category: 'entire-home',
+    badge: 'Recomendado',
+  },
+  {
+    id: '3',
+    title: 'Casa Rústica con Piscina',
+    location: 'Toledo, España',
+    price: 350,
+    rating: 4.9,
+    reviews: 32,
+    image: 'https://images.unsplash.com/photo-1512917774080-9b274b90c5c0?w=400&h=300&fit=crop',
+    category: 'entire-home',
+  },
+  {
+    id: '4',
+    title: 'Apartamento en Madrid',
+    location: 'Madrid, España',
+    price: 199,
+    rating: 4.6,
+    reviews: 48,
+    image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&h=300&fit=crop',
+    category: 'apartment',
+  },
+  {
+    id: '5',
+    title: 'Loft Moderno Barcelona',
+    location: 'Barcelona, España',
+    price: 275,
+    rating: 4.85,
+    reviews: 56,
+    image: 'https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=400&h=300&fit=crop',
+    category: 'apartment',
+  },
+  {
+    id: '6',
+    title: 'Casa en la Montaña',
+    location: 'Asturias, España',
+    price: 189,
+    rating: 4.72,
+    reviews: 41,
+    image: 'https://images.unsplash.com/photo-1540932239986-310128078ceb?w=400&h=300&fit=crop',
+    category: 'entire-home',
+  },
+  {
+    id: '7',
+    title: 'Hotel Boutique Sevilla',
+    location: 'Sevilla, España',
+    price: 220,
+    rating: 4.8,
+    reviews: 72,
+    image: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&h=300&fit=crop',
+    category: 'hotel',
+    badge: 'Hotel destacado',
+  },
+  {
+    id: '8',
+    title: 'Cabaña Eco en la Naturaleza',
+    location: 'Granada, España',
+    price: 159,
+    rating: 4.65,
+    reviews: 25,
+    image: 'https://images.unsplash.com/photo-1587224633127-7c65e68e1fa7?w=400&h=300&fit=crop',
+    category: 'entire-home',
+  },
+];
+
+const mockCategories: Category[] = [
+  { id: 'all', name: 'Todo', icon: '🏠' },
+  { id: 'entire-home', name: 'Alojamientos', icon: '🏘️' },
+  { id: 'experiences', name: 'Experiencias', icon: '✨' },
+];
 
 export default function Home() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string | null>('all');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const filteredProperties = useMemo(() => {
+    return mockProperties.filter((p) => {
+      const matchCategory = !activeCategory || activeCategory === 'all' || p.category === activeCategory;
+      const matchSearch =
+        !searchQuery.trim() ||
+        p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        p.location.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchCategory && matchSearch;
+    });
+  }, [searchQuery, activeCategory]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="min-h-screen bg-white">
+      <Navbar />
+      <SearchBar onSearch={setSearchQuery} />
+      <CategoryFilters
+        categories={mockCategories}
+        activeCategory={activeCategory}
+        onSelectCategory={setActiveCategory}
+      />
+      <PropertyGrid properties={filteredProperties} isLoading={isLoading} />
     </div>
   );
 }
